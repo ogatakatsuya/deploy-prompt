@@ -1,0 +1,30 @@
+# Virtual environment (must be recreated in container)
+.venv/
+
+# Cache directories
+__pycache__/
+*.pyc
+*.pyo
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+
+# Environment files
+.env
+.env.*
+
+# Git
+.git/
+.gitignore
+
+# IDE
+.vscode/
+.idea/
+
+# Documentation
+*.md
+
+# Docker files (not needed in image)
+Dockerfile
+.dockerignore
+docker-compose*.yml
