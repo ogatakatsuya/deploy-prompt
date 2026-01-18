@@ -5,6 +5,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Env(BaseSettings):
   GEMINI_API_KEY: str
+  PROMPT_DIR: str = "/home/ogata-katsuya/Dev/deploy-prompt/prompts"
 
   model_config = SettingsConfigDict(
     env_file=f"{os.path.dirname(os.path.abspath(__file__))}/../../.env",

@@ -1,0 +1,28 @@
+name: Deploy Prompts to S3
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'prompts/**'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::794038226787:role/deploy-prompt-actions
+          aws-region: ap-northeast-1
+
+      - name: Sync to S3
+        run: aws s3 sync prompts s3://deploy-prompt/prompts --delete

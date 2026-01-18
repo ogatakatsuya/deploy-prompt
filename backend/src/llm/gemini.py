@@ -1,6 +1,10 @@
+import asyncio
+
 from google.genai import Client, types
+from langchain_core.prompts import load_prompt
 
 from .base import LLMClient, Prompt
+from src.utils.env import env
 
 SYSTEM_PROMPT = """
 You are a helpful assistant that speaks in Japanese.
@@ -39,8 +43,15 @@ class GeminiClient(LLMClient):
     self.client = Client(api_key=self.api_key)
 
   async def generate(self, prompt: Prompt) -> str:
+    try:
+      system_promt = await asyncio.to_thread(
+        load_prompt, f"{env.PROMPT_DIR}/gemini/base.yaml"
+      )
+    except Exception:
+      raise ValueError("Failed to load system prompt for Gemini.")
+
     messages = []
-    messages.append(GeminiTextPrompt(message=SYSTEM_PROMPT))
+    messages.append(GeminiTextPrompt(message=system_promt.format()))
     messages.append(GeminiTextPrompt(message=prompt.text))
 
     contents = GeminiPrompt(messages=messages)
