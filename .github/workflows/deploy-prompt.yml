@@ -47,7 +47,7 @@ jobs:
             --application-id "$APPCONFIG_APP_ID" \
             --configuration-profile-id "$APPCONFIG_PROFILE_ID" \
             --content-type "application/x-yaml" \
-            --content "file://$PROMPT_FILE" \
+            --content fileb://"$PROMPT_FILE" \
             --query "VersionNumber" \
             --output text)
           echo "version=$VERSION" >> $GITHUB_OUTPUT
