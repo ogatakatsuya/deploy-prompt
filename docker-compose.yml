@@ -8,15 +8,15 @@ services:
       - ./prompts:/prompts:ro
     ports:
       - "2772:2772"
+      - "8080:8080"
 
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    ports:
-      - "8080:8080"
+    network_mode: "service:appconfig-agent"
     environment:
-      - APPCONFIG_HOST=appconfig-agent:2772
+      - APPCONFIG_HOST=localhost:2772
       - APPCONFIG_APPLICATION=myapp
       - APPCONFIG_ENVIRONMENT=dev
       - APPCONFIG_PROFILE=prompts
@@ -36,9 +36,10 @@ services:
     ports:
       - "5173:5173"
     environment:
-      - VITE_API_URL=http://backend:8080
+      - VITE_API_URL=http://appconfig-agent:8080
     volumes:
       - ./frontend:/app
       - /app/node_modules
     depends_on:
+      - appconfig-agent
       - backend
