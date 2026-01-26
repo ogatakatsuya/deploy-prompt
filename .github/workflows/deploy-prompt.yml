@@ -1,11 +1,11 @@
-name: Deploy Prompts to S3
+name: Deploy Prompts to AppConfig
 
 on:
   push:
     branches:
       - main
     paths:
-      - 'prompts/**'
+      - 'prompts/prompts.yaml'
 
 jobs:
   deploy:
@@ -14,15 +14,51 @@ jobs:
       contents: read
       id-token: write
 
+    env:
+      AWS_REGION: ap-northeast-1
+      APPCONFIG_APP_ID: ${{ secrets.APPCONFIG_APP_ID }}
+      APPCONFIG_ENV_ID: ${{ secrets.APPCONFIG_ENV_ID }}
+      APPCONFIG_PROFILE_ID: ${{ secrets.APPCONFIG_PROFILE_ID }}
+      APPCONFIG_STRATEGY_ID: ${{ secrets.APPCONFIG_STRATEGY_ID }}
+      PROMPT_FILE: prompts/prompts.yaml
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Validate prompts.yaml
+        run: |
+          # Install yq for YAML validation
+          sudo wget -qO /usr/local/bin/yq https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64
+          sudo chmod +x /usr/local/bin/yq
+          # Validate YAML syntax
+          yq eval '.' "$PROMPT_FILE" >/dev/null
 
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: arn:aws:iam::794038226787:role/deploy-prompt-actions
-          aws-region: ap-northeast-1
+          aws-region: ${{ env.AWS_REGION }}
 
-      - name: Sync to S3
-        run: aws s3 sync prompts s3://deploy-prompt/prompts --delete
+      - name: Create hosted configuration version
+        id: create
+        run: |
+          VERSION=$(aws appconfig create-hosted-configuration-version \
+            --application-id "$APPCONFIG_APP_ID" \
+            --configuration-profile-id "$APPCONFIG_PROFILE_ID" \
+            --content-type "application/x-yaml" \
+            --content "file://$PROMPT_FILE" \
+            --query "VersionNumber" \
+            --output text)
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "Created version: $VERSION"
+
+      - name: Start deployment
+        run: |
+          aws appconfig start-deployment \
+            --application-id "$APPCONFIG_APP_ID" \
+            --environment-id "$APPCONFIG_ENV_ID" \
+            --deployment-strategy-id "$APPCONFIG_STRATEGY_ID" \
+            --configuration-profile-id "$APPCONFIG_PROFILE_ID" \
+            --configuration-version "${{ steps.create.outputs.version }}"
+          echo "Deployment started for version ${{ steps.create.outputs.version }}"
