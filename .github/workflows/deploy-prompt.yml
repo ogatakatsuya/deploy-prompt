@@ -44,13 +44,13 @@ jobs:
       - name: Create hosted configuration version
         id: create
         run: |
-          VERSION=$(aws appconfig create-hosted-configuration-version \
+          aws appconfig create-hosted-configuration-version \
             --application-id "$APPCONFIG_APP_ID" \
             --configuration-profile-id "$APPCONFIG_PROFILE_ID" \
             --content-type "application/x-yaml" \
             --content fileb://"$PROMPT_FILE" \
-            --query "VersionNumber" \
-            --output text)
+            /tmp/version-response.json
+          VERSION=$(jq -r '.VersionNumber' /tmp/version-response.json)
           echo "version=$VERSION" >> $GITHUB_OUTPUT
           echo "Created version: $VERSION"
 
