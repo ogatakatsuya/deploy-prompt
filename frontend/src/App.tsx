@@ -7,6 +7,11 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  // Use environment variable for API URL, fallback to relative path for local dev
+  const apiUrl = import.meta.env.VITE_API_URL
+    ? `${import.meta.env.VITE_API_URL}/inference`
+    : "/api/inference";
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!prompt.trim()) return;
@@ -16,7 +21,7 @@ function App() {
     setOutput("");
 
     try {
-      const res = await fetch("/api/inference", {
+      const res = await fetch(apiUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ prompt }),

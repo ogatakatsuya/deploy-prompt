@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from src.utils.env import env
 from src.llm.gemini import create_gemini_client
@@ -6,6 +7,15 @@ from src.schema.http import InferenceRequest, InferenceResponse
 from src.llm.base import Prompt
 
 app = FastAPI()
+
+# CORS configuration
+app.add_middleware(
+  CORSMiddleware,
+  allow_origins=["*"],
+  allow_credentials=True,
+  allow_methods=["*"],
+  allow_headers=["*"],
+)
 
 
 @app.get("/")
