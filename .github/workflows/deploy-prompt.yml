@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - 'prompts/prompts.yaml'
+      - '.github/workflows/deploy-prompt.yml'
 
 jobs:
   deploy:
